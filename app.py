@@ -53,27 +53,26 @@ st.set_page_config(
 
 
 def render_logo_svg(size: int = 44) -> str:
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 64 64" fill="none" style="display:block;flex-shrink:0;">
-  <defs>
-    <linearGradient id="fl_bg_{size}" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#34D399"/>
-      <stop offset="55%" stop-color="#059669"/>
-      <stop offset="100%" stop-color="#0F766E"/>
-    </linearGradient>
-    <linearGradient id="fl_gold_{size}" x1="22" y1="14" x2="46" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FEF3C7"/>
-      <stop offset="100%" stop-color="#F59E0B"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#fl_bg_{size})"/>
-  <rect x="3" y="3" width="58" height="58" rx="15" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
-  <path d="M18.5 28.5C19.8 21.4 26 16 33.4 16C40.1 16 45.7 20.3 47.6 26.3" stroke="#ECFDF5" stroke-width="3.6" stroke-linecap="round"/>
-  <path d="M44.5 22.8L48.1 27.1L51.5 22.4" stroke="#ECFDF5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M45.5 35.5C44.2 42.6 38 48 30.6 48C23.9 48 18.3 43.7 16.4 37.7" stroke="#A7F3D0" stroke-width="3.6" stroke-linecap="round"/>
-  <path d="M19.5 41.2L15.9 36.9L12.5 41.6" stroke="#A7F3D0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M32 23.5C36.8 24.4 40 28.2 39.2 33C38.4 37.6 34.4 40.3 29.6 39.6C25.3 38.9 24.2 34.4 25.5 30.3C26.7 26.5 29.1 24.4 32 23.5Z" fill="url(#fl_gold_{size})"/>
-  <path d="M28.2 36.6C30.4 33.4 32.8 31 35.8 28.8" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round"/>
-</svg>"""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 64 64" fill="none" style="display:block;flex-shrink:0;">'
+        f'<defs>'
+        f'<linearGradient id="fl_bg_{size}" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0%" stop-color="#34D399"/><stop offset="55%" stop-color="#059669"/><stop offset="100%" stop-color="#0F766E"/>'
+        f'</linearGradient>'
+        f'<linearGradient id="fl_gold_{size}" x1="22" y1="14" x2="46" y2="48" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0%" stop-color="#FEF3C7"/><stop offset="100%" stop-color="#F59E0B"/>'
+        f'</linearGradient>'
+        f'</defs>'
+        f'<rect x="2" y="2" width="60" height="60" rx="16" fill="url(#fl_bg_{size})"/>'
+        f'<rect x="3" y="3" width="58" height="58" rx="15" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>'
+        f'<path d="M18.5 28.5C19.8 21.4 26 16 33.4 16C40.1 16 45.7 20.3 47.6 26.3" stroke="#ECFDF5" stroke-width="3.6" stroke-linecap="round"/>'
+        f'<path d="M44.5 22.8L48.1 27.1L51.5 22.4" stroke="#ECFDF5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<path d="M45.5 35.5C44.2 42.6 38 48 30.6 48C23.9 48 18.3 43.7 16.4 37.7" stroke="#A7F3D0" stroke-width="3.6" stroke-linecap="round"/>'
+        f'<path d="M19.5 41.2L15.9 36.9L12.5 41.6" stroke="#A7F3D0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<path d="M32 23.5C36.8 24.4 40 28.2 39.2 33C38.4 37.6 34.4 40.3 29.6 39.6C25.3 38.9 24.2 34.4 25.5 30.3C26.7 26.5 29.1 24.4 32 23.5Z" fill="url(#fl_gold_{size})"/>'
+        f'<path d="M28.2 36.6C30.4 33.4 32.8 31 35.8 28.8" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round"/>'
+        f'</svg>'
+    )
 
 LANGUAGES = ["English", "Hindi (हिन्दी)", "Marathi (मराठी)"]
 MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"]
@@ -2666,16 +2665,14 @@ elif active_tab == DISPATCH_TABS[1]:
                     step["status"], ("#64748B", "rgba(100, 116, 139, 0.14)")
                 )
                 steps_html.append(
-                    f"""
-                    <div class="trace-step">
-                        <span class="trace-node" style="background:{fg};"></span>
-                        <div class="trace-header">
-                            <span class="trace-stage">{html.escape(str(step['stage']))}</span>
-                            <span class="trace-badge" style="color:{fg}; background:{bg};">{html.escape(str(step['status']))}</span>
-                        </div>
-                        <div class="trace-detail">{html.escape(str(step['detail']))}</div>
-                    </div>
-                    """
+                    f'<div class="trace-step">'
+                    f'<span class="trace-node" style="background:{fg};"></span>'
+                    f'<div class="trace-header">'
+                    f'<span class="trace-stage">{html.escape(str(step["stage"]))}</span>'
+                    f'<span class="trace-badge" style="color:{fg}; background:{bg};">{html.escape(str(step["status"]))}</span>'
+                    f'</div>'
+                    f'<div class="trace-detail">{html.escape(str(step["detail"]))}</div>'
+                    f'</div>'
                 )
             st.markdown(
                 f'<div class="timeline-wrap">{"".join(steps_html)}</div>',
@@ -3077,26 +3074,25 @@ else:
                     live_mode=False,
                 )
                 now_hhmm = datetime.now().strftime("%I:%M %p").lstrip("0")
-                st.markdown(
-                    f"""
-                    <div class="wa-phone-card">
-                        <div class="wa-header-bar">
-                            <div class="wa-header-left">
-                                {render_logo_svg(32)}
-                                <div>
-                                    <div class="wa-header-title">FoodLoop AI Pune</div>
-                                    <div class="wa-header-status">{html.escape(wa_status_sub)}</div>
-                                </div>
-                            </div>
-                            <span class="wa-header-pill">{wa_mode_label}</span>
-                        </div>
-                        <div class="wa-chat-canvas">
-                            <div class="wa-bubble">{html.escape(whatsapp_draft)}<div class="wa-bubble-meta">{now_hhmm}<span class="wa-ticks">✓✓</span></div></div>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
+                wa_draft_html = html.escape(whatsapp_draft).replace("\n", "<br/>")
+                wa_card_html = (
+                    f'<div class="wa-phone-card">'
+                    f'<div class="wa-header-bar">'
+                    f'<div class="wa-header-left">'
+                    f'{render_logo_svg(32)}'
+                    f'<div>'
+                    f'<div class="wa-header-title">FoodLoop AI Pune</div>'
+                    f'<div class="wa-header-status">{html.escape(wa_status_sub)}</div>'
+                    f'</div>'
+                    f'</div>'
+                    f'<span class="wa-header-pill">{wa_mode_label}</span>'
+                    f'</div>'
+                    f'<div class="wa-chat-canvas">'
+                    f'<div class="wa-bubble">{wa_draft_html}<div class="wa-bubble-meta">{now_hhmm}<span class="wa-ticks">✓✓</span></div></div>'
+                    f'</div>'
+                    f'</div>'
                 )
+                st.markdown(wa_card_html, unsafe_allow_html=True)
                 with st.expander("Copy Plain-Text Draft", expanded=False):
                     st.code(whatsapp_draft, language=None)
 
