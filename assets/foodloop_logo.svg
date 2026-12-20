@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="fl_bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="55%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="fl_gold" x1="22" y1="14" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#fl_bg)"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Continuous circular rescue loop arrows -->
+  <path d="M18.5 28.5C19.8 21.4 26 16 33.4 16C40.1 16 45.7 20.3 47.6 26.3" stroke="#ECFDF5" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M44.5 22.8L48.1 27.1L51.5 22.4" stroke="#ECFDF5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45.5 35.5C44.2 42.6 38 48 30.6 48C23.9 48 18.3 43.7 16.4 37.7" stroke="#A7F3D0" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M19.5 41.2L15.9 36.9L12.5 41.6" stroke="#A7F3D0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Stylized botanical leaf + warm rescue spark at center -->
+  <path d="M32 23.5C36.8 24.4 40 28.2 39.2 33C38.4 37.6 34.4 40.3 29.6 39.6C25.3 38.9 24.2 34.4 25.5 30.3C26.7 26.5 29.1 24.4 32 23.5Z" fill="url(#fl_gold)"/>
+  <path d="M28.2 36.6C30.4 33.4 32.8 31 35.8 28.8" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

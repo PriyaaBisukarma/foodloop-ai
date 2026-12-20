@@ -1,0 +1,17 @@
+{
+  "metadata": {
+    "city": "Pune",
+    "mode": "simulated_demo",
+    "last_updated": "2026-12-19",
+    "disclaimer": "Synthetic demo NGO capacities, coordinates, and placeholder WhatsApp numbers for hackathon demonstration only."
+  },
+  "ngos": [
+    {"id": "ngo-pune-01", "name": "Sahyadri Community Kitchen (Demo)", "locality": "Hinjewadi", "lat": 18.5912, "lng": 73.7389, "remaining_capacity_meals": 120, "accepted_types": ["cooked_meals", "veg", "grains", "packaged"], "open_until_hour": 22, "contact_whatsapp_demo": "+91-00000-00101"},
+    {"id": "ngo-pune-02", "name": "Baner Annadaan Trust (Demo)", "locality": "Baner", "lat": 18.5590, "lng": 73.7868, "remaining_capacity_meals": 85, "accepted_types": ["cooked_meals", "veg", "chapati_sabzi"], "open_until_hour": 21, "contact_whatsapp_demo": "+91-00000-00102"},
+    {"id": "ngo-pune-03", "name": "Kothrud Seva Rasoi (Demo)", "locality": "Kothrud", "lat": 18.5074, "lng": 73.8077, "remaining_capacity_meals": 60, "accepted_types": ["cooked_meals", "veg", "rice_dal", "sweets"], "open_until_hour": 21, "contact_whatsapp_demo": "+91-00000-00103"},
+    {"id": "ngo-pune-04", "name": "Shivajinagar Shelter Meals (Demo)", "locality": "Shivajinagar", "lat": 18.5308, "lng": 73.8475, "remaining_capacity_meals": 150, "accepted_types": ["cooked_meals", "veg", "non_veg", "packaged", "grains"], "open_until_hour": 23, "contact_whatsapp_demo": "+91-00000-00104"},
+    {"id": "ngo-pune-05", "name": "Koregaon Care Collective (Demo)", "locality": "Koregaon Park", "lat": 18.5362, "lng": 73.8940, "remaining_capacity_meals": 50, "accepted_types": ["cooked_meals", "veg", "bakery", "packaged"], "open_until_hour": 22, "contact_whatsapp_demo": "+91-00000-00105"},
+    {"id": "ngo-pune-06", "name": "Viman Nagar Food Share (Demo)", "locality": "Viman Nagar", "lat": 18.5679, "lng": 73.9143, "remaining_capacity_meals": 95, "accepted_types": ["cooked_meals", "veg", "non_veg", "grains"], "open_until_hour": 22, "contact_whatsapp_demo": "+91-00000-00106"},
+    {"id": "ngo-pune-07", "name": "Hadapsar Hope Kitchen (Demo)", "locality": "Hadapsar", "lat": 18.5089, "lng": 73.9260, "remaining_capacity_meals": 110, "accepted_types": ["cooked_meals", "veg", "grains", "packaged"], "open_until_hour": 21, "contact_whatsapp_demo": "+91-00000-00107"}
+  ]
+}

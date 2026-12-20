@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+data/approved_plans.json
+data/whatsapp_log.json
+data/live_ngo_state.json
+data/pending_queue.json
