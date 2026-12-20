@@ -993,6 +993,7 @@ def apply_preset(preset_key: str) -> None:
     st.session_state["meals_hint"] = preset["meals_hint"]
     st.session_state["description"] = prompt_text
     st.session_state["_saved_description"] = prompt_text
+    st.toast(f"Loaded scenario: {preset['label']} ({preset['meals_hint']} meals in {preset['pickup_locality']})")
 
 
 def on_language_change() -> None:
@@ -1396,6 +1397,12 @@ def sync_dispatch_tab() -> None:
     selected = st.session_state.get("_dispatch_tab_radio")
     if selected in DISPATCH_TABS:
         st.session_state["dispatch_tab"] = selected
+
+
+def set_dispatch_tab(tab_name: str) -> None:
+    if tab_name in DISPATCH_TABS:
+        st.session_state["dispatch_tab"] = tab_name
+        st.session_state["_dispatch_tab_radio"] = tab_name
 
 
 def render_ngo_partner_portal(
@@ -2075,11 +2082,12 @@ with st.container(border=True):
             help="Review & approve pending NGO KYC registrations and manage network governance",
         )
 
-# Fixed flash placeholder so appearing/disappearing alerts never shift widget indices
+# Fixed flash placeholder + floating toast so feedback is always visible even when scrolled down
 flash_slot = st.empty()
 flash_msg = st.session_state.pop("flash_success", None)
 if flash_msg:
     flash_slot.success(flash_msg)
+    st.toast(flash_msg)
 
 # ── Sidebar Controls ───────────────────────────────────────────────────────────
 with st.sidebar:
@@ -2308,15 +2316,21 @@ st.markdown(
 )
 
 # ── Stateful Lazy-Rendered 3-Tab Workflow ──────────────────────────────────────
+pending_dispatch_tab = st.session_state.pop("_pending_dispatch_tab", None)
+if pending_dispatch_tab in DISPATCH_TABS:
+    st.session_state["dispatch_tab"] = pending_dispatch_tab
+    st.session_state["_dispatch_tab_radio"] = pending_dispatch_tab
+
 current_dispatch_tab = st.session_state.get("dispatch_tab", DISPATCH_TABS[0])
 if current_dispatch_tab not in DISPATCH_TABS:
     current_dispatch_tab = DISPATCH_TABS[0]
     st.session_state["dispatch_tab"] = current_dispatch_tab
+if st.session_state.get("_dispatch_tab_radio") not in DISPATCH_TABS:
+    st.session_state["_dispatch_tab_radio"] = current_dispatch_tab
 
 active_tab = st.radio(
     "Dispatch Workflow Stage",
     DISPATCH_TABS,
-    index=DISPATCH_TABS.index(current_dispatch_tab),
     horizontal=True,
     label_visibility="collapsed",
     key="_dispatch_tab_radio",
@@ -2431,9 +2445,10 @@ if active_tab == DISPATCH_TABS[0]:
                             donor_name=ticket["donor_name"],
                             request_id=ticket["request_id"],
                         )
+                    st.session_state["_pending_dispatch_tab"] = DISPATCH_TABS[1]
                     st.session_state["flash_success"] = (
                         f"Ticket `{ticket['request_id']}` ({ticket['donor_name']}) planned and verified "
-                        "against live NGO capacities. Inspect **Tab 2** & approve in **Tab 3**."
+                        "against live NGO capacities. Review the AI trace & map below, then proceed to Human Approval."
                     )
                     st.rerun()
                 except Exception as exc:
@@ -2541,8 +2556,9 @@ if active_tab == DISPATCH_TABS[0]:
                                 donor_name=ticket["donor_name"],
                                 request_id=rid,
                             )
+                            st.session_state["_pending_dispatch_tab"] = DISPATCH_TABS[1]
                             st.session_state["flash_success"] = (
-                                f"Loaded `{rid}` ({ticket['donor_name']}) into Tabs 2 & 3."
+                                f"Loaded `{rid}` ({ticket['donor_name']}) — viewing Reasoning Trace & Pune Map."
                             )
                             st.rerun()
                     else:
@@ -2573,9 +2589,10 @@ if active_tab == DISPATCH_TABS[0]:
                                         donor_name=ticket["donor_name"],
                                         request_id=rid,
                                     )
+                                st.session_state["_pending_dispatch_tab"] = DISPATCH_TABS[1]
                                 st.session_state["flash_success"] = (
-                                    f"Planned `{rid}` ({ticket['donor_name']}) with live capacities. "
-                                    "Check **Tab 2** & **Tab 3**."
+                                    f"Planned `{rid}` ({ticket['donor_name']}) with live capacities — "
+                                    "viewing Reasoning Trace & Pune Map."
                                 )
                                 st.rerun()
                             except Exception as exc:
@@ -2583,6 +2600,7 @@ if active_tab == DISPATCH_TABS[0]:
                 with btn_col2:
                     if st.button("✕", key=f"del_{rid}", width="stretch", help=f"Dismiss {rid}"):
                         remove_donor_request(rid)
+                        st.session_state["flash_success"] = f"Removed ticket `{rid}` from the incoming queue."
                         st.rerun()
 
     # Compact live summary strip if a plan is already loaded in session state
@@ -2746,6 +2764,14 @@ elif active_tab == DISPATCH_TABS[1]:
                 "Base Capacity": st.column_config.NumberColumn(format="%d"),
                 "Distance (km)": st.column_config.NumberColumn(format="%.2f km"),
             },
+        )
+        st.button(
+            "Proceed to Human Approval & WhatsApp →",
+            key="goto_tab3_from_tab2_btn",
+            type="primary",
+            on_click=set_dispatch_tab,
+            args=(DISPATCH_TABS[2],),
+            width="stretch",
         )
 
 # ── TAB 3: Human Approval, Live Re-Validation, WhatsApp Draft & Audit Log ──────
@@ -3115,10 +3141,12 @@ else:
                         },
                     )
                     if wa_res["ok"]:
-                        st.success(
+                        wa_ok_msg = (
                             f"Sent via Twilio WhatsApp to `{mask_phone_for_display(wa_res['to'])}`! "
                             f"Message SID: `{wa_res['sid']}` (`{wa_res['status']}`)"
                         )
+                        st.success(wa_ok_msg)
+                        st.toast(f"WhatsApp sent to {mask_phone_for_display(wa_res['to'])} ({wa_res['status']})")
                     else:
                         st.error(wa_res["error"])
             else:
