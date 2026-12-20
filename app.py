@@ -2481,7 +2481,7 @@ if active_tab == DISPATCH_TABS[0]:
     with q_header_col:
         st.subheader(f"Live Multi-Donor Incoming Queue ({len(active_queue)} active)")
         st.caption(
-            "Multiple donors can submit simultaneously into `data/pending_queue.json`. "
+            "Multiple donors can submit surplus tickets simultaneously into the shared coordinator queue. "
             "The coordinator plans and approves tickets against live, deducting NGO capacities."
         )
     with q_demo_col:
@@ -3246,7 +3246,7 @@ else:
 
         st.divider()
 
-    st.subheader("Recent Approved Dispatches (`data/approved_plans.json`)")
+    st.subheader("Recent Approved Dispatches")
 
     if not approved_plans:
         st.caption("No approved plans recorded yet. Approve a validated plan above to log it here.")
@@ -3347,7 +3347,7 @@ else:
         log_h1, log_h2 = st.columns([4, 1])
         with log_h1:
             st.caption(
-                "Tracks real outbound Twilio Sandbox messages and inbound NGO replies received via `whatsapp_webhook.py`."
+                "Tracks live outbound Twilio Sandbox messages and inbound NGO webhook replies."
             )
         with log_h2:
             if st.button("Refresh", key="refresh_wa_log_btn", width="stretch"):
