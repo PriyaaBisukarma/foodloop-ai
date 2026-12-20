@@ -1,6 +1,7 @@
 import html
 import json
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -926,6 +927,38 @@ def inject_custom_css() -> None:
     )
 
 
+def mask_phone_for_display(phone: str) -> str:
+    raw = (phone or "").strip()
+    if not raw:
+        return "not configured"
+    prefix = ""
+    if raw.lower().startswith("whatsapp:"):
+        prefix = "whatsapp:"
+        raw = raw[9:].strip()
+    digits = re.sub(r"\D", "", raw)
+    if len(digits) >= 4:
+        return f"{prefix}••••••{digits[-4:]}"
+    return f"{prefix}••••"
+
+
+def mask_wa_logs_for_display(logs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    masked: list[dict[str, Any]] = []
+    for item in logs:
+        row = dict(item)
+        if row.get("to"):
+            row["to"] = mask_phone_for_display(str(row["to"]))
+        if row.get("from"):
+            row["from"] = mask_phone_for_display(str(row["from"]))
+        if row.get("preview"):
+            row["preview"] = re.sub(
+                r"\bHX[0-9a-fA-F]{8,}\b",
+                "HX••••",
+                str(row["preview"]),
+            )
+        masked.append(row)
+    return masked
+
+
 def init_session_state() -> None:
     st.session_state.setdefault("active_portal", "dispatch")
     st.session_state.setdefault("dispatch_tab", DISPATCH_TABS[0])
@@ -945,12 +978,8 @@ def init_session_state() -> None:
     st.session_state.setdefault(
         "description", st.session_state.get("_saved_description", default_desc)
     )
-    st.session_state.setdefault(
-        "twilio_test_phone", get_twilio_config().get("test_recipient", "")
-    )
-    st.session_state.setdefault(
-        "twilio_content_sid", get_twilio_config().get("content_sid", "")
-    )
+    st.session_state.setdefault("twilio_test_phone", "")
+    st.session_state.setdefault("twilio_content_sid", "")
 
 
 def apply_preset(preset_key: str) -> None:
@@ -1538,9 +1567,9 @@ def render_ngo_partner_portal(
                 disabled=not wa_checkin_ready,
                 width="stretch",
                 help=(
-                    f"Sends a real WhatsApp check-in prompt to {twilio_test_phone} via Twilio Sandbox"
+                    f"Sends a real WhatsApp check-in prompt to {mask_phone_for_display(twilio_test_phone)} via Twilio Sandbox"
                     if wa_checkin_ready
-                    else "Configure Twilio keys in .env and enter your Sandbox test phone in the sidebar to send live WhatsApp prompts"
+                    else "Configure Twilio keys in .env and set your Sandbox test phone to send live WhatsApp prompts"
                 ),
             ):
                 prompt_text = build_daily_checkin_prompt(sel_ngo, language_mode=language_mode)
@@ -1557,7 +1586,7 @@ def render_ngo_partner_portal(
                 )
                 if wa_res["ok"]:
                     st.session_state["flash_success"] = (
-                        f"Live WhatsApp check-in sent to `{wa_res['to']}` (SID: `{wa_res['sid']}`)."
+                        f"Live WhatsApp check-in sent to `{mask_phone_for_display(wa_res['to'])}` (SID: `{wa_res['sid']}`)."
                     )
                     st.rerun()
                 else:
@@ -1927,7 +1956,11 @@ def render_surplus_admin_portal(
             if not wa_logs:
                 st.caption("No Twilio WhatsApp messages sent or received yet.")
             else:
-                st.dataframe(pd.DataFrame(list(reversed(wa_logs[-12:]))), width="stretch", hide_index=True)
+                st.dataframe(
+                    pd.DataFrame(mask_wa_logs_for_display(list(reversed(wa_logs[-12:])))),
+                    width="stretch",
+                    hide_index=True,
+                )
 
 
 # ── App Bootstrap ──────────────────────────────────────────────────────────────
@@ -2092,21 +2125,31 @@ with st.sidebar:
 
     if twilio_cfg["configured"]:
         st.success("Twilio WhatsApp Sandbox: Live")
-        twilio_test_phone = st.text_input(
-            "Sandbox Recipient Phone (E.164)",
-            key="twilio_test_phone",
-            placeholder="+9198xxxxxxxx",
-            help="Your real WhatsApp number joined to Twilio Sandbox. Synthetic NGO placeholder numbers are never messaged.",
+        env_recipient = twilio_cfg.get("test_recipient", "")
+        env_template = twilio_cfg.get("content_sid", "")
+        st.caption(
+            f"Server config hidden · Recipient: "
+            f"`{mask_phone_for_display(env_recipient) if env_recipient else 'not set'}` · "
+            f"Template: `{'loaded' if env_template else 'none'}`"
         )
-        twilio_content_sid = st.text_input(
-            "Template ContentSid (HX..., optional)",
-            key="twilio_content_sid",
-            placeholder="HXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-            help="Required on newer Twilio Trial WhatsApp accounts. Copy the HX... ContentSid from Twilio's Try out WhatsApp page (or set TWILIO_CONTENT_SID in .env).",
-        )
+        with st.expander("Override Sandbox Settings (Optional)", expanded=False):
+            twilio_phone_override = st.text_input(
+                "Sandbox Recipient Phone (E.164)",
+                key="twilio_test_phone",
+                placeholder="Leave blank to use server default",
+                help="Optional session override. Leave blank to silently use TWILIO_TEST_RECIPIENT from server env.",
+            )
+            twilio_sid_override = st.text_input(
+                "Template ContentSid (HX..., optional)",
+                key="twilio_content_sid",
+                placeholder="Leave blank to use server default",
+                help="Optional session override. Leave blank to silently use TWILIO_CONTENT_SID from server env.",
+            )
+        twilio_test_phone = (twilio_phone_override or "").strip() or env_recipient
+        twilio_content_sid = (twilio_sid_override or "").strip() or env_template
     else:
-        twilio_test_phone = st.session_state.get("twilio_test_phone", "")
-        twilio_content_sid = st.session_state.get("twilio_content_sid", "")
+        twilio_test_phone = st.session_state.get("twilio_test_phone", "") or twilio_cfg.get("test_recipient", "")
+        twilio_content_sid = st.session_state.get("twilio_content_sid", "") or twilio_cfg.get("content_sid", "")
         st.info(
             "WhatsApp Mode: Simulated Demo\n\n"
             "Add `TWILIO_ACCOUNT_SID` & `TWILIO_AUTH_TOKEN` to `.env` for live Twilio Sandbox messages.",
@@ -2872,7 +2915,7 @@ else:
             )
             if wa_live_ready and not already_approved:
                 auto_send_wa = st.checkbox(
-                    f"Also send live WhatsApp handoff to `{twilio_test_phone}` on Approve",
+                    f"Also send live WhatsApp handoff to `{mask_phone_for_display(twilio_test_phone)}` on Approve",
                     value=False,
                     key="auto_send_wa_on_approve",
                 )
@@ -2923,7 +2966,7 @@ else:
                             },
                         )
                         if wa_res["ok"]:
-                            wa_note = f" Live WhatsApp sent to `{wa_res['to']}` (SID: `{wa_res['sid']}`)."
+                            wa_note = f" Live WhatsApp sent to `{mask_phone_for_display(wa_res['to'])}` (SID: `{wa_res['sid']}`)."
                         else:
                             wa_note = f" (WhatsApp send warning: {wa_res['error']})"
 
@@ -2943,8 +2986,9 @@ else:
         with wa_col:
             st.markdown('<div class="section-eyebrow">Multilingual Dispatch Card</div>', unsafe_allow_html=True)
             wa_mode_label = "Twilio Sandbox Live" if twilio_cfg["configured"] else "Simulated Demo"
+            masked_phone_display = mask_phone_for_display(twilio_test_phone)
             wa_status_sub = (
-                f"Connected · {twilio_test_phone}"
+                f"Connected · {masked_phone_display}"
                 if (twilio_cfg["configured"] and twilio_test_phone)
                 else "WhatsApp Business Preview"
             )
@@ -2953,7 +2997,7 @@ else:
                     f"""
                     <div class="sim-banner-live">
                         <strong>Twilio Sandbox Connected:</strong> Live messages send ONLY to your configured
-                        Sandbox test phone (<code>{html.escape(twilio_test_phone or 'not set in sidebar')}</code>).
+                        Sandbox test phone (<code>{html.escape(masked_phone_display)}</code>).
                         Synthetic NGO numbers (<code>+91-00000-00xxx</code>) are safely blocked.
                     </div>
                     """,
@@ -3040,9 +3084,9 @@ else:
                     disabled=not wa_send_enabled,
                     width="stretch",
                     help=(
-                        f"Sends this {draft_lang} handoff message to {twilio_test_phone} via Twilio WhatsApp Sandbox"
+                        f"Sends this {draft_lang} handoff message to {masked_phone_display} via Twilio WhatsApp Sandbox"
                         if wa_send_enabled
-                        else "Add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN to .env and enter your Sandbox phone in the sidebar"
+                        else "Add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN to .env and configure your Sandbox phone"
                     ),
                 ):
                     live_text = build_whatsapp_handoff_draft(
@@ -3072,7 +3116,7 @@ else:
                     )
                     if wa_res["ok"]:
                         st.success(
-                            f"Sent via Twilio WhatsApp to `{wa_res['to']}`! "
+                            f"Sent via Twilio WhatsApp to `{mask_phone_for_display(wa_res['to'])}`! "
                             f"Message SID: `{wa_res['sid']}` (`{wa_res['status']}`)"
                         )
                     else:
@@ -3288,7 +3332,7 @@ else:
             st.caption("No Twilio WhatsApp messages sent or received yet.")
         else:
             st.dataframe(
-                pd.DataFrame(list(reversed(wa_logs[-15:]))),
+                pd.DataFrame(mask_wa_logs_for_display(list(reversed(wa_logs[-15:])))),
                 width="stretch",
                 hide_index=True,
             )
